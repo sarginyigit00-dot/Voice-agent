@@ -216,6 +216,11 @@ alter table public.calls
 alter table public.calls
   add column if not exists vapi_purged_at timestamptz;
 
+-- When Vapi refused that delete for good (call older than its plan's window).
+-- Its copy may still exist there; the nightly job reports it once, then skips it.
+alter table public.calls
+  add column if not exists vapi_purge_refused_at timestamptz;
+
 create index if not exists calls_clinic_started_idx on public.calls (clinic_id, started_at desc);
 
 create index if not exists calls_created_at_idx on public.calls (created_at desc);

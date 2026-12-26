@@ -115,7 +115,10 @@ export function HeroCallDemo() {
   /* Keep the newest line in view without scrolling the page itself. */
   useEffect(() => {
     const el = log.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (!el) return;
+    // Old browsers lack Element.scrollTo; throwing here would take the whole page down.
+    if (typeof el.scrollTo === "function") el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    else (el as HTMLElement).scrollTop = (el as HTMLElement).scrollHeight;
   }, [turn, phase]);
 
   /* Switching scenarios rewinds the call. */

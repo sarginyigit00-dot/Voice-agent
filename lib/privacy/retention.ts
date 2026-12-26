@@ -33,6 +33,9 @@ export const CALL_DATA_DAYS = 183;
 export const FORM_DATA_DAYS = 365;
 export const USAGE_DAYS = 180;
 
+/** Vapi's refusal for a call past its plan's window. It is permanent, so never retried. */
+const VAPI_REFUSED = /exceeds your retention window/i;
+
 /** Vapi deletions per run — each is one HTTP call; the rest wait for tomorrow. */
 const VAPI_BATCH = 50;
 
@@ -72,12 +75,14 @@ export async function runRetention(): Promise<RetentionResult> {
   if (!supabase) return { ...result, status: "skipped" };
 
   // 1. Vapi's copy: delete the call there, then mark the row so it isn't retried.
+  // A call Vapi refuses for good is marked too (not as purged): reported once, then skipped.
   if (isVapiConfigured()) {
     const { data: due, error } = await supabase
       .from("calls")
       .select("id")
       .lt("started_at", daysAgo(VAPI_CALL_DAYS))
       .is("vapi_purged_at", null)
+      .is("vapi_purge_refused_at", null)
       .order("started_at")
       .limit(VAPI_BATCH);
     if (error) result.errors.push(`calls okunamadı: ${error.message}`);
@@ -87,6 +92,13 @@ export async function runRetention(): Promise<RetentionResult> {
       const res = id === "unknown" ? ({ ok: true } as const) : await deleteCall(id);
       if (!res.ok) {
         result.errors.push(`Vapi ${id}: ${res.error}`);
+        if (VAPI_REFUSED.test(res.error)) {
+          const { error: refusedError } = await supabase
+            .from("calls")
+            .update({ vapi_purge_refused_at: new Date().toISOString() })
+            .eq("id", id);
+          if (refusedError) result.errors.push(`calls ${id}: ${refusedError.message}`);
+        }
         continue;
       }
       const { error: markError } = await supabase

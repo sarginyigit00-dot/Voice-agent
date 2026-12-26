@@ -26,6 +26,7 @@ import { TryCall } from "@/components/marketing/try-call";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { useLang } from "@/components/i18n/language-provider";
 import type { L } from "@/lib/i18n/config";
+import { SHOW_SAAS_FEATURES } from "@/lib/feature-flags";
 import { ForceLightRoute } from "./force-light";
 
 /** Thousands separator done by hand — `toLocaleString` risks an SSR/client mismatch. */
@@ -92,12 +93,14 @@ function Nav() {
           <LanguageToggle />
           {/* Visible at every width — on a portrait phone this is the only way
               into the app. The CTA shortens below `sm` to make room for it. */}
-          <Link
-            href="/login"
-            className="inline-flex h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[14.5px] text-muted-foreground transition-colors hover:text-foreground sm:px-4"
-          >
-            {lang === "tr" ? "Giriş yap" : "Sign in"}
-          </Link>
+          {SHOW_SAAS_FEATURES && (
+            <Link
+              href="/login"
+              className="inline-flex h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[14.5px] text-muted-foreground transition-colors hover:text-foreground sm:px-4"
+            >
+              {lang === "tr" ? "Giriş yap" : "Sign in"}
+            </Link>
+          )}
           <Link href="/demo-talep" className="ed-pill ed-pill-primary h-11 whitespace-nowrap px-4 text-[14.5px] sm:px-5">
             <span className="sm:hidden">{lang === "tr" ? "Deneyin" : "Try it"}</span>
             <span className="hidden sm:inline">{lang === "tr" ? "Kliniğinizde deneyin" : "Try it in your clinic"}</span>
@@ -174,9 +177,11 @@ function Hero() {
                 <Icon name="phone" className="h-4 w-4" />
                 {lang === "tr" ? "Kliniğinizde deneyin" : "Try it in your clinic"}
               </Link>
-              <Link href="/demo" className="ed-pill ed-pill-ghost px-8 text-[15px]" style={{ height: 52 }}>
-                {lang === "tr" ? "Demo ekranı" : "Demo screen"}
-              </Link>
+              {SHOW_SAAS_FEATURES && (
+                <Link href="/demo" className="ed-pill ed-pill-ghost px-8 text-[15px]" style={{ height: 52 }}>
+                  {lang === "tr" ? "Demo ekranı" : "Demo screen"}
+                </Link>
+              )}
             </div>
           </div>
 
@@ -552,10 +557,10 @@ function HowItWorks() {
     },
     {
       n: "03",
-      title: { tr: "Panelden takip edersiniz", en: "You watch it from the panel" },
+      title: { tr: "Takip edersiniz", en: "You stay informed" },
       body: {
-        tr: "Her aramayı panelden dinler, transkriptini okur, sonucunu görürsünüz.",
-        en: "Hear every call in the panel, read the transcript, see the outcome.",
+        tr: "Her aramanın yazılı özeti ve sonucu e-postanıza gelir.",
+        en: "A written summary and the outcome of every call arrive in your inbox.",
       },
     },
   ];
@@ -602,17 +607,28 @@ function Pricing() {
         <div className="flex max-w-2xl flex-col gap-3">
           <span className="ed-eyebrow">{lang === "tr" ? "Fiyatlar" : "Pricing"}</span>
           <h2 className="font-editorial ed-h2 text-pretty">
-            {lang === "tr" ? "İki paket, " : "Two packages, "}
-            <em className="ed-accent">{lang === "tr" ? "size uygun hacim." : "the volume that fits."}</em>
+            {SHOW_SAAS_FEATURES
+              ? lang === "tr" ? "İki paket, " : "Two packages, "
+              : lang === "tr" ? "Tek paket, " : "One package, "}
+            <em className="ed-accent">
+              {SHOW_SAAS_FEATURES
+                ? lang === "tr" ? "size uygun hacim." : "the volume that fits."
+                : lang === "tr" ? "sade fiyat." : "simple pricing."}
+            </em>
           </h2>
           <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
+            {/* The first sentence describes the Poliklinik card, so it hides with it. */}
+            {SHOW_SAAS_FEATURES &&
+              (lang === "tr"
+                ? "Poliklinik, Klinik'teki her şeye ek dakika, detaylı haftalık rapor ve CRM aktarımı ekler. "
+                : "Poliklinik adds more minutes, a detailed weekly report and CRM feed on top of everything in Klinik. ")}
             {lang === "tr"
-              ? "Poliklinik, Klinik'teki her şeye ek dakika, detaylı haftalık rapor ve CRM aktarımı ekler. Kurulumu biz yaparız: telefon yönlendirme, takvim bağlantısı, klinik bilgileri ve ajan ayarı."
-              : "Poliklinik adds more minutes, a detailed weekly report and CRM feed on top of everything in Klinik. We do the setup: phone forwarding, calendar connection, clinic information and agent configuration."}
+              ? "Kurulumu biz yaparız: telefon yönlendirme, takvim bağlantısı, klinik bilgileri ve ajan ayarı."
+              : "We do the setup: phone forwarding, calendar connection, clinic information and agent configuration."}
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className={`mt-10 grid gap-5 ${tiers.length > 1 ? "md:grid-cols-2" : "max-w-xl"}`}>
           {tiers.map((t) => (
             <div
               key={t.name}
@@ -652,7 +668,7 @@ function Pricing() {
               </ul>
 
               <Link
-                href="/demo-talep"
+                href={t.href ?? "/demo-talep"}
                 className={`ed-pill mt-auto w-full ${t.featured ? "ed-pill-primary" : "ed-pill-ghost"}`}
                 style={{ height: 48 }}
               >
@@ -664,8 +680,8 @@ function Pricing() {
 
         <p className="mt-6 text-[13px] text-muted-foreground">
           {lang === "tr"
-            ? "Fiyatlar aylıktır, ABD doları cinsindendir."
-            : "Prices are monthly, in US dollars."}
+            ? "30 günlük denemede paket ve kurulum ücreti alınmaz. Fiyatlar aylıktır, ABD doları cinsindendir."
+            : "No package or setup fee during the 30-day trial. Prices are monthly, in US dollars."}
         </p>
       </div>
     </section>
@@ -776,9 +792,11 @@ function FinalCta() {
           <Link href="/demo-talep" className="ed-pill ed-pill-primary px-8 text-[15px]" style={{ height: 52 }}>
             {lang === "tr" ? "Kliniğinizde deneyin" : "Try it in your clinic"}
           </Link>
-          <Link href="/demo" className="ed-pill ed-pill-ghost px-7 text-[15px]" style={{ height: 52 }}>
-            {lang === "tr" ? "Paneli örnek veriyle gezin" : "Tour the panel with sample data"}
-          </Link>
+          {SHOW_SAAS_FEATURES && (
+            <Link href="/demo" className="ed-pill ed-pill-ghost px-7 text-[15px]" style={{ height: 52 }}>
+              {lang === "tr" ? "Paneli örnek veriyle gezin" : "Tour the panel with sample data"}
+            </Link>
+          )}
         </div>
       </div>
     </section>

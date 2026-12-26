@@ -184,6 +184,19 @@ export function useSampleData(): boolean {
 }
 
 /**
+ * True for the Randevox team: the support account opened from /admin
+ * ("Panelini aç") or an admin profile. user_metadata is the same flag the
+ * support banner reads and is user-editable, so this only decides what is
+ * shown — never use it for access.
+ */
+export function useIsOperator(): boolean {
+  const { session, profile, demo } = useSession();
+  const user = session?.user;
+  const support = Boolean(user?.app_metadata?.support || user?.user_metadata?.support);
+  return !demo && (support || profile?.role === "admin");
+}
+
+/**
  * Keeps the cockpit behind a session once Supabase is wired. The demo bypass
  * still gets through — this kit is meant to be clickable without an account.
  */

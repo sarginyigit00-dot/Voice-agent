@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { useLang } from "@/components/i18n/language-provider";
-import { useSession } from "@/components/auth/session";
+import { useIsOperator, useSession } from "@/components/auth/session";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type { CrmRecord } from "@/lib/crm/types";
 import { CONTACT_STATUS, groupCallsIntoContacts, type CrmContact } from "@/lib/crm/contacts";
@@ -14,10 +14,12 @@ import { demoCrmRecords } from "@/lib/demo/crm";
 import { ContactDrawer, avatarInitials, formatDuration } from "./contact-drawer";
 import type { Lang } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
+import { callerLabel, noteFor } from "@/lib/calls/display";
 
 export default function CrmPage() {
   const { lang } = useLang();
   const { demo } = useSession();
+  const isOperator = useIsOperator();
   const [fetched, setFetched] = useState<CrmRecord[] | null>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<CrmContact | null>(null);
@@ -46,7 +48,15 @@ export default function CrmPage() {
   const isDemo = !live;
   const records = !live ? demoRecords : fetched;
 
-  const contacts = useMemo(() => groupCallsIntoContacts(records ?? []), [records]);
+  const contacts = useMemo(
+    () =>
+      groupCallsIntoContacts(records ?? []).map((c) => ({
+        ...c,
+        name: callerLabel(c.name, lang),
+        nextStep: noteFor(c.nextStep, isOperator),
+      })),
+    [records, lang, isOperator],
+  );
 
   const rows = useMemo(() => {
     if (!query.trim()) return contacts;

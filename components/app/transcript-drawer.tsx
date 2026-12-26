@@ -1,10 +1,12 @@
 "use client";
 
 import { Icon } from "@/components/ui/icon";
+import { useIsOperator } from "@/components/auth/session";
 import { Waveform } from "@/components/app/waveform";
 import { OutcomePill } from "@/components/app/outcome-pill";
 import { OUTCOME_TINT, type CallRow } from "@/lib/demo/data";
 import { cn } from "@/lib/utils";
+import { callerLabel, noteFor } from "@/lib/calls/display";
 
 /**
  * The transcript drawer, shared by /calls and /dashboard — they used to each
@@ -28,6 +30,8 @@ export function TranscriptDrawer({
   agentName: string;
 }) {
   const tint = OUTCOME_TINT[call.outcome];
+  const isOperator = useIsOperator();
+  const notes = call.actions.map((a) => noteFor(t(a), isOperator)).filter(Boolean);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -38,7 +42,7 @@ export function TranscriptDrawer({
             {avatarInitials(call.caller)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold leading-tight">{call.caller}</p>
+            <p className="truncate text-[14px] font-semibold leading-tight">{callerLabel(call.caller, lang)}</p>
             <p className="truncate font-mono text-[11px] text-muted-foreground">{call.number} · {call.time}</p>
           </div>
           <OutcomePill outcome={call.outcome} lang={lang} />
@@ -80,12 +84,12 @@ export function TranscriptDrawer({
             {lang === "tr" ? "Çıkarılan eylemler" : "Extracted action items"}
           </p>
           <ul className="space-y-1.5">
-            {call.actions.map((a, i) => (
+            {notes.map((note, i) => (
               <li key={i} className="flex items-start gap-2 text-[12px]">
                 <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full" style={{ background: "color-mix(in oklch, var(--color-booked) 16%, transparent)" }}>
                   <Icon name="check" className="h-2.5 w-2.5" style={{ color: "var(--color-booked)" }} />
                 </span>
-                <span className="text-foreground/90">{t(a)}</span>
+                <span className="text-foreground/90">{note}</span>
               </li>
             ))}
           </ul>

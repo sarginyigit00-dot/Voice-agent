@@ -15,6 +15,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { fetchCalls } from "@/lib/calls/queries";
 import { CALLS, type CallRow } from "@/lib/demo/data";
 import { cn } from "@/lib/utils";
+import { callerLabel } from "@/lib/calls/display";
 
 interface Notification {
   id: string;
@@ -42,7 +43,7 @@ function toNotifications(calls: CallRow[]): Notification[] {
       icon: meta.icon,
       tint: meta.tint,
       title: meta.title,
-      detail: { tr: `${c.caller} — ${c.number}`, en: `${c.caller} — ${c.number}` },
+      detail: { tr: `${callerLabel(c.caller, "tr")} — ${c.number}`, en: `${callerLabel(c.caller, "en")} — ${c.number}` },
       time: c.time,
     };
   });

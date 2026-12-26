@@ -37,8 +37,8 @@ export const PLANS = {
 export const OVERAGE_USD_PER_MIN = 0.6;
 
 /**
- * One-off setup fee, the default in a clinic's contract terms (editable per
- * clinic). Paid up front before setup starts, not refunded once it has, and
+ * One-off setup fee, typed into a clinic's contract terms when one is charged;
+ * off by default since the 30-day free pilot. Paid up front before setup starts, not refunded once it has, and
  * deducted from the first package invoice if the clinic stays (Hizmet
  * Sözleşmesi 5.6).
  */

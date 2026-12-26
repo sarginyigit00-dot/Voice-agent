@@ -13,6 +13,8 @@ import { STARTER_AGENTS } from "@/lib/agents/starter";
 import { authedFetch } from "@/lib/supabase/authed-fetch";
 import { useSession } from "@/components/auth/session";
 import { DAY_KEYS, DAY_LABEL, defaultWorkingHours, normalizeWorkingHours, type DayKey, type WorkingHours } from "@/lib/agents/hours";
+import { visibleAgents } from "@/lib/agents/visible";
+import { SHOW_SAAS_FEATURES } from "@/lib/feature-flags";
 import { conflictFor, describeConflict as conflictText, type AgentConflict } from "@/lib/agents/conflict";
 
 const STORAGE_KEY = "randevox:agents";
@@ -91,7 +93,9 @@ export default function AgentsPage() {
   const purposeRef = useRef<HTMLTextAreaElement>(null);
   const systemPromptRef = useRef<HTMLTextAreaElement>(null);
 
-  const selected = agents.find((a) => a.id === selectedId) ?? agents[0];
+  // What the page shows; `agents` stays the full list for saves and hour clashes.
+  const shown = visibleAgents(agents);
+  const selected = shown.find((a) => a.id === selectedId) ?? shown[0];
 
   // Working hours are edited as live state (not a ref like the textareas) so
   // the day rows re-render as they're toggled.
@@ -124,10 +128,11 @@ export default function AgentsPage() {
         if (loaded.length === 0) {
           loaded = await seedAgents(STARTER_AGENTS);
         }
+        const first = visibleAgents(loaded)[0];
         setAgents(loaded);
-        setSelectedId(loaded[0].id);
-        setVoice(loaded[0].voice);
-        setHours(loaded[0].workingHours);
+        setSelectedId(first.id);
+        setVoice(first.voice);
+        setHours(first.workingHours);
       });
       return;
     }
@@ -146,10 +151,11 @@ export default function AgentsPage() {
         workingHours: normalizeWorkingHours(a.workingHours),
       }));
       if (loaded.length) {
+        const first = visibleAgents(loaded)[0];
         setAgents(loaded);
-        setSelectedId(loaded[0].id);
-        setVoice(loaded[0].voice);
-        setHours(normalizeWorkingHours(loaded[0].workingHours));
+        setSelectedId(first.id);
+        setVoice(first.voice);
+        setHours(first.workingHours);
       }
     } catch {
       // ignore corrupt/inaccessible storage
@@ -280,7 +286,7 @@ export default function AgentsPage() {
   };
 
   const handleDeleteAgent = (id: string) => {
-    if (agents.length <= 1) return;
+    if (shown.length <= 1) return;
     const remaining = agents.filter((a) => a.id !== id);
     setAgents(remaining);
     if (selectedId === id) {
@@ -299,14 +305,16 @@ export default function AgentsPage() {
           <h1 className="font-display text-[20px] font-bold tracking-tight">{L.title}</h1>
           <p className="text-[13px] text-muted-foreground">{L.sub}</p>
         </div>
-        <button
-          onClick={handleNewAgent}
-          className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[13px] font-semibold transition-opacity hover:opacity-90"
-          style={{ background: "var(--color-violet)", color: "var(--color-primary-foreground)" }}
-        >
-          <Icon name="plus" className="h-4 w-4" />
-          {L.newAgent}
-        </button>
+        {SHOW_SAAS_FEATURES && (
+          <button
+            onClick={handleNewAgent}
+            className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[13px] font-semibold transition-opacity hover:opacity-90"
+            style={{ background: "var(--color-violet)", color: "var(--color-primary-foreground)" }}
+          >
+            <Icon name="plus" className="h-4 w-4" />
+            {L.newAgent}
+          </button>
+        )}
       </div>
 
       {clashing.length > 1 && (
@@ -329,7 +337,7 @@ export default function AgentsPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         {/* agents list */}
         <div className="grid gap-3 sm:grid-cols-2">
-          {agents.map((a) => (
+          {shown.map((a) => (
             <div
               key={a.id}
               role="button"
@@ -368,7 +376,7 @@ export default function AgentsPage() {
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: a.active ? "var(--color-booked)" : "var(--color-muted-foreground)" }} />
                   {a.active ? L.active : L.paused}
                 </span>
-                {agents.length > 1 && (
+                {shown.length > 1 && (
                   <button
                     type="button"
                     title={L.deleteAgent}
@@ -425,9 +433,9 @@ export default function AgentsPage() {
             </h2>
             <button
               type="button"
-              title={agents.length > 1 ? L.deleteAgent : L.lastAgentHint}
+              title={shown.length > 1 ? L.deleteAgent : L.lastAgentHint}
               aria-label={L.deleteAgent}
-              disabled={agents.length <= 1}
+              disabled={shown.length <= 1}
               onClick={() => handleDeleteAgent(selected.id)}
               className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-30"
             >

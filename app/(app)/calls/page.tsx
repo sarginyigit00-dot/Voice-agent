@@ -18,6 +18,7 @@ import {
   type Outcome,
 } from "@/lib/demo/data";
 import { cn } from "@/lib/utils";
+import { callerLabel } from "@/lib/calls/display";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { fetchCalls } from "@/lib/calls/queries";
 import { fetchAgents } from "@/lib/agents/queries";
@@ -86,10 +87,10 @@ function CallsView() {
     if (filter !== "all") r = r.filter((c) => c.outcome === filter);
     if (query.trim()) {
       const q = query.toLowerCase();
-      r = r.filter((c) => c.caller.toLowerCase().includes(q) || c.number.includes(q));
+      r = r.filter((c) => callerLabel(c.caller, lang).toLowerCase().includes(q) || c.number.includes(q));
     }
     return r;
-  }, [calls, filter, query]);
+  }, [calls, filter, query, lang]);
 
   const L = {
     title: lang === "tr" ? "Aramalar" : "Calls",
@@ -188,7 +189,7 @@ function CallsView() {
                       {avatarInitials(c.caller)}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium leading-tight">{c.caller}</p>
+                      <p className="truncate text-[13px] font-medium leading-tight">{callerLabel(c.caller, lang)}</p>
                       <p className="truncate font-mono text-[10.5px] text-muted-foreground">{c.number}</p>
                     </div>
                   </div>

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { SHOW_SAAS_FEATURES } from "./lib/feature-flags";
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -41,6 +42,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // CRM is hidden (lib/feature-flags.ts). Temporary on purpose: browsers
+      // cache a permanent redirect, which would outlive the flag.
+      ...(SHOW_SAAS_FEATURES ? [] : [{ source: "/crm/:path*", destination: "/dashboard", permanent: false }]),
       // The retired "Haberim olsun" waitlist page — old links go to the demo form.
       { source: "/on-kayit", destination: "/demo-talep", permanent: true },
       {

@@ -21,7 +21,7 @@ const MAX_FILE = 4 * 1024 * 1024;
 const MAX_MESSAGE = 2000;
 
 /**
- * Floating "Geliştiriciye mesaj gönder" button + panel, bottom-right of the
+ * Floating "Bize yazın" button + panel, bottom-right of the
  * clinic cockpit. Mounted in app/(app)/layout.tsx only — never on /admin,
  * the landing page or the demo sign-in screens.
  */
@@ -110,12 +110,12 @@ export function FeedbackWidget() {
         <div
           ref={panelRef}
           role="dialog"
-          aria-label={t({ tr: "Geliştiriciye mesaj gönder", en: "Message the developer" })}
+          aria-label={t({ tr: "Bize yazın", en: "Write to us" })}
           className="animate-float-up fixed bottom-28 right-4 z-40 w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover p-4 shadow-pop"
         >
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-base font-semibold text-foreground">
-              {t({ tr: "Geliştiriciye mesaj gönder", en: "Message the developer" })}
+              {t({ tr: "Bize yazın", en: "Write to us" })}
             </h2>
             <button
               onClick={() => setOpen(false)}
@@ -235,7 +235,7 @@ export function FeedbackWidget() {
       <button
         data-feedback-fab
         onClick={() => setOpen((o) => !o)}
-        aria-label={t({ tr: "Geliştiriciye mesaj gönder", en: "Message the developer" })}
+        aria-label={t({ tr: "Bize yazın", en: "Write to us" })}
         aria-expanded={open}
         className="fixed bottom-12 right-4 z-40 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-violet text-white shadow-pop transition-transform hover:scale-105 active:scale-95"
       >

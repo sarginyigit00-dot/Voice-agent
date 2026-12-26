@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST multipart { category, message, file?, path? } — the cockpit's
- * "Geliştiriciye mesaj gönder" widget. Members only; the clinic comes from the
+ * "Bize yazın" widget. Members only; the clinic comes from the
  * token, never from the body. The attachment goes to a private bucket.
  */
 

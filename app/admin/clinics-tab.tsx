@@ -698,8 +698,9 @@ function ContractForm({ clinic, busy, act }: { clinic: AdminClinic; busy: boolea
     email: t?.email ?? clinic.notifyEmail ?? "",
     monthlyFee: t?.monthlyFee ?? `${PLANS[clinic.plan].priceUsd} USD`,
     overageFee: t?.overageFee ?? `${usd(OVERAGE_USD_PER_MIN, 2)} USD`,
-    setupFee: t?.setupFee ?? `${SETUP_FEE_USD} USD`,
-    trialDays: t?.trialDays ? String(t.trialDays) : "",
+    // A new clinic starts on the site's offer: 30 days free, no setup fee. Saved terms stay as they are.
+    setupFee: t?.setupFee ?? "",
+    trialDays: t ? (t.trialDays ? String(t.trialDays) : "") : "30",
     paymentMethod: t?.paymentMethod ?? "Ödeme bağlantısı (Ruul)",
     lineFeesBy: (t?.lineFeesBy ?? "clinic") as ContractTerms["lineFeesBy"],
   });
@@ -748,10 +749,10 @@ function ContractForm({ clinic, busy, act }: { clinic: AdminClinic; busy: boolea
             <input value={f.overageFee} onChange={set("overageFee")} className={inputClass} />
           </Field>
           <Field label="Kurulum ücreti (tek seferlik, boş = yok)">
-            <input value={f.setupFee} onChange={set("setupFee")} className={inputClass} />
+            <input value={f.setupFee} onChange={set("setupFee")} placeholder={`${SETUP_FEE_USD} USD`} className={inputClass} />
           </Field>
           <Field label="Ücretsiz deneme, gün (boş = yok)">
-            <input value={f.trialDays} onChange={set("trialDays")} inputMode="numeric" placeholder="14" className={inputClass} />
+            <input value={f.trialDays} onChange={set("trialDays")} inputMode="numeric" placeholder="30" className={inputClass} />
           </Field>
           <Field label="Ödeme yöntemi">
             <input value={f.paymentMethod} onChange={set("paymentMethod")} className={inputClass} />

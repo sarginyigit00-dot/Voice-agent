@@ -27,6 +27,10 @@ const COPY = {
     tr: "Formu doldurun, size ulaşalım. Kurulumu biz yapıyoruz: numaranızı, takviminizi ve kliniğinizin bilgilerini bağlıyor, ajanı sizin için hazırlıyoruz.",
     en: "Fill in the form and we'll reach out to you. We do the setup: we connect your number, your calendar and your clinic's details, and get the agent ready for you.",
   },
+  pilotPitch: {
+    tr: "Randevox'u kendi hattınızda 30 gün ücretsiz deneyin; paket ve kurulum ücreti alınmaz. Formu doldurun, size ulaşalım. Kurulumu biz yapıyoruz.",
+    en: "Try Randevox on your own line free for 30 days, with no package or setup fee. Fill in the form and we'll reach out. We do the setup.",
+  },
   stepsTitle: { tr: "Sonra ne olacak?", en: "What happens next?" },
   steps: [
     { tr: "Size ulaşıyor, kliniğinizi ve aramalarınızı dinliyoruz.", en: "We reach out and learn about your clinic and its calls." },
@@ -122,14 +126,18 @@ export default function DemoRequestPage() {
   // Self-serve shows only once the server says it can work (calls + email configured).
   const [selfEnabled, setSelfEnabled] = useState(false);
   const [mode, setMode] = useState<"self" | "talk">("talk");
+  // From the pricing card (?pilot=1): the 30-day pilot on the clinic's own line, not the 14-day browser trial.
+  const [pilot, setPilot] = useState(false);
 
   useEffect(() => {
+    const fromPricing = new URLSearchParams(window.location.search).get("pilot") === "1";
+    setPilot(fromPricing);
     fetch("/api/trial")
       .then((r) => r.json())
       .then((d: { enabled?: boolean }) => {
         if (d.enabled) {
           setSelfEnabled(true);
-          setMode("self");
+          if (!fromPricing) setMode("self");
         }
       })
       .catch(() => {});
@@ -195,7 +203,7 @@ export default function DemoRequestPage() {
           <h1 className="font-editorial ed-h1 max-w-xl text-pretty">
             {t(COPY.titleLead)} <em className="ed-accent">{t(COPY.titleAccent)}</em>
           </h1>
-          <p className="ed-body max-w-lg text-pretty text-muted-foreground">{t(self ? COPY.selfPitch : COPY.pitch)}</p>
+          <p className="ed-body max-w-lg text-pretty text-muted-foreground">{t(self ? COPY.selfPitch : pilot ? COPY.pilotPitch : COPY.pitch)}</p>
 
           <div className="mt-4 max-w-lg">
             <h2 className="text-[15px] font-semibold">{t(COPY.stepsTitle)}</h2>

@@ -12,8 +12,8 @@ const SECTIONS: { title: LL; body: LL[] }[] = [
     title: { tr: "1. Taraflar ve kabul", en: "1. Parties and acceptance" },
     body: [
       {
-        tr: `${appConfig.name} ("biz"), telefon aramalarını yanıtlayan, randevu alan ve müşteri adaylarını nitelendiren bir yapay zeka sesli ajan hizmetidir. Hizmet, kliniklere hesap açılarak anahtar teslim sunulur; herkese açık kayıt yoktur. Klinikle aramızdaki ilişki, panelde kabul edilen Hizmet Sözleşmesi ve Veri İşleme Sözleşmesi ile düzenlenir; bu şartlar onların özetidir ve çelişki halinde sözleşmeler geçerlidir. Hizmeti kullanarak bu şartları kabul etmiş sayılırsınız.`,
-        en: `${appConfig.name} ("we") is an AI voice agent service that answers calls, books appointments and qualifies leads. The service is delivered turnkey by opening an account for each clinic; there is no public sign-up. Our relationship with a clinic is governed by the Service Agreement and Data Processing Agreement accepted in the panel; these terms summarise them, and the agreements prevail if they conflict. By using the service you accept these terms.`,
+        tr: `${appConfig.name} ("biz"), telefon aramalarını yanıtlayan ve randevu alan bir yapay zeka sesli ajan hizmetidir. Hizmet, kliniklere hesap açılarak anahtar teslim sunulur; herkese açık kayıt yoktur. Klinikle aramızdaki ilişki, panelde kabul edilen Hizmet Sözleşmesi ve Veri İşleme Sözleşmesi ile düzenlenir; bu şartlar onların özetidir ve çelişki halinde sözleşmeler geçerlidir. Hizmeti kullanarak bu şartları kabul etmiş sayılırsınız.`,
+        en: `${appConfig.name} ("we") is an AI voice agent service that answers calls and books appointments. The service is delivered turnkey by opening an account for each clinic; there is no public sign-up. Our relationship with a clinic is governed by the Service Agreement and Data Processing Agreement accepted in the panel; these terms summarise them, and the agreements prevail if they conflict. By using the service you accept these terms.`,
       },
     ],
   },

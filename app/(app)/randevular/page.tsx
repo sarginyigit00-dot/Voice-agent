@@ -20,6 +20,7 @@ import type { ClinicKnowledge } from "@/lib/clinics/knowledge-shape";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useSession } from "@/components/auth/session";
 import { cn } from "@/lib/utils";
+import { callerLabel } from "@/lib/calls/display";
 
 type Filter = "upcoming" | "past" | "cancelled" | "all";
 
@@ -440,7 +441,7 @@ export default function AppointmentsPage() {
                     </span>
 
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-semibold leading-tight">{r.attendeeName}</span>
+                      <span className="block truncate text-[13px] font-semibold leading-tight">{callerLabel(r.attendeeName, lang)}</span>
                       <span className="block truncate font-mono text-[10.5px] text-muted-foreground md:hidden">
                         {[r.attendeePhone ?? "—", r.service, r.doctor, agentName(r.agentId)].filter(Boolean).join(" · ")}
                       </span>
@@ -594,7 +595,7 @@ export default function AppointmentsPage() {
           >
             <header className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-[16px] font-bold">{open.attendeeName}</h2>
+                <h2 className="font-display text-[16px] font-bold">{callerLabel(open.attendeeName, lang)}</h2>
                 <p className="font-mono text-[12px] text-muted-foreground">
                   {fmtDate(open.startsAt)} · {fmtTime(open.startsAt)}
                 </p>

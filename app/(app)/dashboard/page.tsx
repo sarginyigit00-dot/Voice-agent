@@ -27,6 +27,9 @@ import {
   type LiveCall,
 } from "@/lib/demo/data";
 import { cn } from "@/lib/utils";
+import { SHOW_SAAS_FEATURES } from "@/lib/feature-flags";
+import { visibleAgents } from "@/lib/agents/visible";
+import { callerLabel } from "@/lib/calls/display";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { conflictFor, describeConflict } from "@/lib/agents/conflict";
 import { fetchCalls } from "@/lib/calls/queries";
@@ -42,7 +45,7 @@ const SENTIMENT_TINT: Record<string, string> = {
   negative: "var(--color-missed)",
 };
 
-const HOUR_LABELS = ["12a", "1a", "2a", "3a", "4a", "5a", "6a", "7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p", "7p", "8p", "9p", "10p", "11p"];
+const HOUR_LABELS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`);
 
 function formatAvgDuration(totalSec: number, count: number): string {
   if (!count) return "0:00";
@@ -76,7 +79,7 @@ export default function DashboardPage() {
       setLive(true);
     });
     fetchAgents().then((rows) => { if (rows !== null && rows.length) setAgents(rows); });
-    fetchUsage().then(setUsage);
+    if (SHOW_SAAS_FEATURES) fetchUsage().then(setUsage); // only the minutes card reads it
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo]);
 
@@ -217,7 +220,7 @@ export default function DashboardPage() {
                         {avatarInitials(c.caller)}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-medium leading-tight">{c.caller}</p>
+                        <p className="truncate text-[13px] font-medium leading-tight">{callerLabel(c.caller, lang)}</p>
                         <p className="truncate font-mono text-[10.5px] text-muted-foreground">{c.number}</p>
                       </div>
                     </div>
@@ -237,70 +240,75 @@ export default function DashboardPage() {
             </ul>
           </section>
 
-          {/* Charts row: call volume + outcomes donut */}
-          <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
-            <section className="rounded-lg border border-border bg-card/30 p-3">
-              <div className="mb-1 flex items-center justify-between">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t(volumeMeta.title)}</p>
-                  <p className="font-mono text-[18px] font-semibold tabular-nums">
-                    {totalCalls} {!live && <span className="text-[11px] font-normal text-violet">{volumeMeta.delta}</span>}
+          {/* Analytics cards — hidden with lib/feature-flags.ts */}
+          {SHOW_SAAS_FEATURES && (
+            <>
+              {/* Charts row: call volume + outcomes donut */}
+              <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr]">
+                <section className="rounded-lg border border-border bg-card/30 p-3">
+                  <div className="mb-1 flex items-center justify-between">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t(volumeMeta.title)}</p>
+                      <p className="font-mono text-[18px] font-semibold tabular-nums">
+                        {totalCalls} {!live && <span className="text-[11px] font-normal text-violet">{volumeMeta.delta}</span>}
+                      </p>
+                    </div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t(volumeMeta.subtitle)}</span>
+                  </div>
+                  <AreaChart data={callVolume} height={172} />
+                </section>
+
+                <section className="rounded-lg border border-border bg-card/30 p-3">
+                  <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{L.outcomes}</p>
+                  <div className="flex items-center gap-4">
+                    <Donut segments={donutSegments} size={150} thickness={20} centerTop={String(totalCalls)} centerLabel={lang === "tr" ? "ARAMA" : "CALLS"} />
+                    <ul className="flex-1 space-y-1.5">
+                      {outcomeList.map((o) => {
+                        const pct = totalCalls ? Math.round((o.value / totalCalls) * 100) : 0;
+                        return (
+                          <li key={o.key} className="flex items-center gap-2 font-mono text-[11px]">
+                            <span className="h-2 w-2 rounded-[3px]" style={{ background: OUTCOME_TINT[o.key] }} />
+                            <span className="flex-1 text-muted-foreground">{t(OUTCOME_LABEL[o.key])}</span>
+                            <span className="tabular-nums text-foreground">{pct}%</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </section>
+              </div>
+
+              {/* Minutes-used meter */}
+              <section className="rounded-lg border border-border bg-card/30 p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t(minutes.label)}</p>
+                  <p className="font-mono text-[12px] font-semibold tabular-nums">
+                    {meterReady ? `${minutesUsed.toLocaleString("en-US")} / ${minutesCap.toLocaleString("en-US")}` : "—"}
                   </p>
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t(volumeMeta.subtitle)}</span>
-              </div>
-              <AreaChart data={callVolume} height={172} />
-            </section>
-
-            <section className="rounded-lg border border-border bg-card/30 p-3">
-              <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{L.outcomes}</p>
-              <div className="flex items-center gap-4">
-                <Donut segments={donutSegments} size={150} thickness={20} centerTop={String(totalCalls)} centerLabel={lang === "tr" ? "ARAMA" : "CALLS"} />
-                <ul className="flex-1 space-y-1.5">
-                  {outcomeList.map((o) => {
-                    const pct = totalCalls ? Math.round((o.value / totalCalls) * 100) : 0;
-                    return (
-                      <li key={o.key} className="flex items-center gap-2 font-mono text-[11px]">
-                        <span className="h-2 w-2 rounded-[3px]" style={{ background: OUTCOME_TINT[o.key] }} />
-                        <span className="flex-1 text-muted-foreground">{t(OUTCOME_LABEL[o.key])}</span>
-                        <span className="tabular-nums text-foreground">{pct}%</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </section>
-          </div>
-
-          {/* Minutes-used meter */}
-          <section className="rounded-lg border border-border bg-card/30 p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t(minutes.label)}</p>
-              <p className="font-mono text-[12px] font-semibold tabular-nums">
-                {meterReady ? `${minutesUsed.toLocaleString("en-US")} / ${minutesCap.toLocaleString("en-US")}` : "—"}
-              </p>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${meterReady ? minutesPct : 0}%`,
-                  background: minutesOver > 0 ? "var(--color-missed)" : "var(--grad-brand)",
-                }}
-              />
-            </div>
-            <p className={cn("mt-2 font-mono text-[10.5px]", minutesOver > 0 ? "text-missed" : "text-muted-foreground")}>
-              {!meterReady
-                ? lang === "tr" ? "Yükleniyor…" : "Loading…"
-                : minutesCap <= 0
-                  ? lang === "tr" ? "Aylık paket tanımlı değil" : "No monthly allowance set"
-                  : minutesOver > 0
-                    ? lang === "tr"
-                      ? `Aylık paket aşıldı: +${minutesOver.toLocaleString("en-US")} dk`
-                      : `Monthly allowance exceeded: +${minutesOver.toLocaleString("en-US")} min`
-                    : lang === "tr" ? `Aylık paketinizin %${minutesPct}'i` : `${minutesPct}% of your monthly allowance`}
-            </p>
-          </section>
+                <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${meterReady ? minutesPct : 0}%`,
+                      background: minutesOver > 0 ? "var(--color-missed)" : "var(--grad-brand)",
+                    }}
+                  />
+                </div>
+                <p className={cn("mt-2 font-mono text-[10.5px]", minutesOver > 0 ? "text-missed" : "text-muted-foreground")}>
+                  {!meterReady
+                    ? lang === "tr" ? "Yükleniyor…" : "Loading…"
+                    : minutesCap <= 0
+                      ? lang === "tr" ? "Aylık paket tanımlı değil" : "No monthly allowance set"
+                      : minutesOver > 0
+                        ? lang === "tr"
+                          ? `Aylık paket aşıldı: +${minutesOver.toLocaleString("en-US")} dk`
+                          : `Monthly allowance exceeded: +${minutesOver.toLocaleString("en-US")} min`
+                        : lang === "tr" ? `Aylık paketinizin %${minutesPct}'i` : `${minutesPct}% of your monthly allowance`}
+                </p>
+              </section>
+            </>
+          )}
         </div>
 
         {/* ════════════════ RIGHT RAIL ════════════════ */}
@@ -416,10 +424,12 @@ function AgentsPanel({
           <Icon name="bot" className="h-3.5 w-3.5 text-cyan" />
           {title}
         </h2>
-        <Link href="/agents" className="font-mono text-[10px] uppercase tracking-wider text-violet transition-opacity hover:opacity-70">+ {lang === "tr" ? "Yeni" : "New"}</Link>
+        {SHOW_SAAS_FEATURES && (
+          <Link href="/agents" className="font-mono text-[10px] uppercase tracking-wider text-violet transition-opacity hover:opacity-70">+ {lang === "tr" ? "Yeni" : "New"}</Link>
+        )}
       </header>
       <ul className="divide-y divide-border/60">
-        {agents.map((a) => (
+        {visibleAgents(agents).map((a) => (
           <li key={a.id} className="flex items-center gap-2.5 px-3 py-2.5">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-cyan-soft text-cyan">
               <Icon name="bot" className="h-4 w-4" />

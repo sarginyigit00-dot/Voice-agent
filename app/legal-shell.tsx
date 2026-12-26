@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/ui/logo";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import { useLang } from "@/components/i18n/language-provider";
 import { SiteFooter } from "@/components/marketing/site-footer";
+import { SHOW_SAAS_FEATURES } from "@/lib/feature-flags";
 import { ForceLightRoute } from "./force-light";
 
 /**
@@ -35,12 +36,14 @@ function LegalNav() {
         </Link>
         <div className="ml-auto flex items-center gap-2.5">
           <LanguageToggle />
-          <Link
-            href="/login"
-            className="hidden h-11 items-center rounded-full px-4 text-[14.5px] text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
-          >
-            {lang === "tr" ? "Giriş yap" : "Sign in"}
-          </Link>
+          {SHOW_SAAS_FEATURES && (
+            <Link
+              href="/login"
+              className="hidden h-11 items-center rounded-full px-4 text-[14.5px] text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            >
+              {lang === "tr" ? "Giriş yap" : "Sign in"}
+            </Link>
+          )}
           <Link href="/demo-talep" className="ed-pill ed-pill-primary h-11 px-5 text-[14.5px]">
             {lang === "tr" ? "Kliniğinizde deneyin" : "Try it in your clinic"}
           </Link>

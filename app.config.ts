@@ -8,6 +8,7 @@
  * └──────────────────────────────────────────────────────────────────────────┘
  */
 import type { L } from "@/lib/i18n/config";
+import { SHOW_SAAS_FEATURES } from "@/lib/feature-flags";
 
 export type IconName = string;
 
@@ -35,6 +36,8 @@ export interface PricingTier {
   tagline: L;
   features: L[];
   cta: L;
+  /** Where the button goes; /demo-talep when left out. */
+  href?: string;
   featured?: boolean;
   /** Small label pinned to the card's top edge, e.g. "En çok tercih edilen". */
   badge?: L;
@@ -86,8 +89,8 @@ export const appConfig: AppConfig = {
   name: "Randevox",
   tagline: { tr: "Diş klinikleri için, hiçbir aramayı kaçırmayan AI telefon ajanı.", en: "The AI phone agent for dental clinics that never misses a call." },
   description: {
-    tr: "Randevox, diş kliniklerinin telefonunu 7/24 açan, tedavi ve muayene görüşmelerini randevuya çeviren, hasta adaylarını nitelendiren ve doğru kişiye yönlendiren AI sesli telefon ajanıdır. Hekimleriniz koltuktayken hiçbir arama kaçmaz.",
-    en: "Randevox is an AI voice phone agent for dental clinics: it answers 24/7, turns treatment and check-up enquiries into bookings, qualifies patient leads and routes them to the right person. While your dentists are chairside, no call is missed.",
+    tr: "Randevox, diş kliniklerinin telefonunu 7/24 açan, tedavi ve muayene için randevu alan ve arayanı doğru kişiye yönlendiren AI sesli telefon ajanıdır. Hekimleriniz koltuktayken hiçbir arama kaçmaz.",
+    en: "Randevox is an AI voice phone agent for dental clinics: it answers 24/7, books treatment and check-up appointments and routes callers to the right person. While your dentists are chairside, no call is missed.",
   },
   domain: "randevoxai.com",
   logoText: "R",
@@ -124,8 +127,8 @@ export const appConfig: AppConfig = {
     // Turnkey packages (lib/admin/constants.ts PLANS holds the same prices and minutes).
     // Shown on the landing page's #fiyatlar section (app/page.tsx → Pricing).
     pricing: [
-      { name: "Klinik", price: "$499", period: "/mo", tagline: { tr: "1–3 hekimli diş klinikleri için. Telefonu baştan sona ajan yönetir.", en: "For dental clinics with 1–3 dentists. The agent runs the whole phone line." }, features: [{ tr: "Ayda 300 dakika", en: "300 minutes / month" }, { tr: "7/24 telefon karşılama: tüm hat ya da sadece meşgul / mesai dışı", en: "24/7 answering: the whole line, or only when busy / after hours" }, { tr: "Takvime gerçek randevu", en: "Real bookings into your calendar" }, { tr: "Transkript ve özet", en: "Transcript and summary" }, { tr: "Randevusuz aramada kliniğe e-posta", en: "Email to the clinic when a call ends without a booking" },{ tr: "Canlı aktarma: ajanın çözemediği ya da yetkili isteyen arama size bağlanır", en: "Live transfer: calls the agent can't resolve, or that ask for a person, reach you" }, { tr: "Mesai dışı için ayrı ajan", en: "A separate after-hours agent" }, { tr: "Geri arama formu: sitenizden gelen talepler anında e-postanıza düşer", en: "Callback form: requests from your website land in your inbox instantly" }, { tr: "Dahili CRM", en: "Built-in CRM" }, { tr: "Haftalık özet + aylık performans raporu (e-posta)", en: "Weekly summary + monthly performance report by email" }, { tr: "Aşım: dakikası 0,60 $", en: "Overage: $0.60 / minute" }], cta: { tr: "Demo talep et", en: "Request a demo" }, featured: true, badge: { tr: "En çok tercih edilen", en: "Most popular" } },
-      { name: "Poliklinik", price: "$899", period: "/mo", tagline: { tr: "4+ hekimli diş poliklinikleri ve ADSM'ler için. Yoğun hat, bol dakika.", en: "For dental polyclinics with 4+ dentists. A busy line, plenty of minutes." }, features: [{ tr: "Ayda 1.000 dakika", en: "1,000 minutes / month" }, { tr: "Klinik paketindeki her şey", en: "Everything in Klinik" }, { tr: "Detaylı haftalık performans raporu (e-posta)", en: "Detailed weekly performance report by email" }, { tr: "Kendi CRM / klinik yazılımınıza canlı aktarım", en: "Live feed into your own CRM / clinic software" }, { tr: "Doktor bazlı takvim: her doktora kendi randevu defteri", en: "Per-doctor calendars: each doctor gets their own diary" }, { tr: "Öncelikli destek", en: "Priority support" }, { tr: "Aylık optimizasyon görüşmesi", en: "Monthly optimisation call" }, { tr: "Aşım: dakikası 0,60 $", en: "Overage: $0.60 / minute" }], cta: { tr: "Demo talep et", en: "Request a demo" }, badge: { tr: "Yoğun hatlar için", en: "For busy lines" } },
+      { name: "Klinik", price: "$499", period: "/mo", tagline: { tr: "1–3 hekimli diş klinikleri için. Telefonu baştan sona ajan yönetir.", en: "For dental clinics with 1–3 dentists. The agent runs the whole phone line." }, features: [{ tr: "Haftalık özet: kaç arama karşılandı, kaç randevu alındı", en: "Weekly summary: how many calls were answered, how many appointments booked" }, { tr: "Ayda 300 dakika", en: "300 minutes / month" }, { tr: "7/24 telefon karşılama: tüm hat ya da sadece meşgul / mesai dışı", en: "24/7 answering: the whole line, or only when busy / after hours" }, { tr: "Takvime gerçek randevu", en: "Real bookings into your calendar" }, { tr: "Transkript ve özet", en: "Transcript and summary" }, { tr: "Randevusuz aramada kliniğe e-posta", en: "Email to the clinic when a call ends without a booking" },{ tr: "Canlı aktarma: ajanın çözemediği ya da yetkili isteyen arama size bağlanır", en: "Live transfer: calls the agent can't resolve, or that ask for a person, reach you" }, { tr: "Mesai dışı için ayrı ajan", en: "A separate after-hours agent" }, { tr: "Geri arama formu: sitenizden gelen talepler anında e-postanıza düşer", en: "Callback form: requests from your website land in your inbox instantly" }, ...(SHOW_SAAS_FEATURES ? [{ tr: "Dahili CRM", en: "Built-in CRM" }] : []), { tr: "Aylık performans raporu (e-posta)", en: "Monthly performance report by email" }, { tr: "Aşım: dakikası 0,60 $", en: "Overage: $0.60 / minute" }], cta: { tr: "30 gün ücretsiz deneyin", en: "Try it free for 30 days" }, href: "/demo-talep?pilot=1", featured: true },
+      ...(SHOW_SAAS_FEATURES ? [{ name: "Poliklinik", price: "$899", period: "/mo", tagline: { tr: "4+ hekimli diş poliklinikleri ve ADSM'ler için. Yoğun hat, bol dakika.", en: "For dental polyclinics with 4+ dentists. A busy line, plenty of minutes." }, features: [{ tr: "Ayda 1.000 dakika", en: "1,000 minutes / month" }, { tr: "Klinik paketindeki her şey", en: "Everything in Klinik" }, { tr: "Detaylı haftalık performans raporu (e-posta)", en: "Detailed weekly performance report by email" }, { tr: "Kendi CRM / klinik yazılımınıza canlı aktarım", en: "Live feed into your own CRM / clinic software" }, { tr: "Doktor bazlı takvim: her doktora kendi randevu defteri", en: "Per-doctor calendars: each doctor gets their own diary" }, { tr: "Öncelikli destek", en: "Priority support" }, { tr: "Aylık optimizasyon görüşmesi", en: "Monthly optimisation call" }, { tr: "Aşım: dakikası 0,60 $", en: "Overage: $0.60 / minute" }], cta: { tr: "Demo talep et", en: "Request a demo" }, badge: { tr: "Yoğun hatlar için", en: "For busy lines" } }] : []),
     ],
     faq: [
       { q: { tr: "Ajan gerçekten insan gibi mi konuşuyor?", en: "Does the agent really sound human?" }, a: { tr: "Evet. Düşük gecikmeli akışlı sesler, doğal duraklamalar ve araya girme (barge-in) desteği var. Arayan ajanın sözünü kesebilir, ajan da uyum sağlar — donuk bir IVR menüsü gibi değil.", en: "Yes. It uses low-latency streaming voices with natural pauses and barge-in support, so callers can interrupt and the agent adapts — nothing like a clunky IVR menu." } },
@@ -141,7 +144,7 @@ export const appConfig: AppConfig = {
     { label: { tr: "Randevular", en: "Appointments" }, href: "/randevular", icon: "calendar-check" },
     { label: { tr: "Ajanlar", en: "Agents" }, href: "/agents", icon: "bot" },
     { label: { tr: "Klinik", en: "Clinic" }, href: "/klinik", icon: "stethoscope" },
-    { label: { tr: "CRM", en: "CRM" }, href: "/crm", icon: "database" },
+    ...(SHOW_SAAS_FEATURES ? [{ label: { tr: "CRM", en: "CRM" }, href: "/crm", icon: "database" }] : []),
     { label: { tr: "Ayarlar", en: "Settings" }, href: "/settings", icon: "settings" },
   ],
 

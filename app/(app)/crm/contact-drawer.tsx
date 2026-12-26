@@ -149,7 +149,7 @@ function Transcript({ call, lang, labels }: { call: CrmRecord; lang: Lang; label
 }
 
 export function avatarInitials(name: string) {
-  if (!name || name === "Unknown") return "?";
+  if (!name || name === "Unknown" || name === "Bilinmeyen numara") return "?";
   const letters = name
     .split(" ")
     .map((p) => p[0])

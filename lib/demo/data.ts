@@ -22,7 +22,7 @@ const vsYday: L = { tr: "düne göre", en: "vs yesterday" };
 export const kpis: DKpi[] = [
   { label: { tr: "Karşılanan arama", en: "Calls handled" }, value: "342", delta: 14.2, icon: "phone-incoming", hint: vsYday },
   { label: { tr: "Ort. süre", en: "Avg duration" }, value: "2:48", delta: -6.0, icon: "timer", hint: vsYday },
-  { label: { tr: "Randevu / nitelikli", en: "Booked / qualified" }, value: "118", delta: 9.4, icon: "calendar-check", hint: vsYday },
+  { label: { tr: "Alınan randevu", en: "Appointments booked" }, value: "118", delta: 9.4, icon: "calendar-check", hint: vsYday },
   { label: { tr: "Kullanılan dakika", en: "Minutes used" }, value: "1,612", delta: 11.0, icon: "gauge", hint: vsYday },
 ];
 
@@ -316,10 +316,10 @@ export const BUILDER_ACTIONS: { id: ActionId; label: L; on: boolean }[] = ACTION
 /* ════════════════════════════ CALL-VOLUME CHART ════════════════════════════ */
 /** Calls per hour across a business day — drives the area chart. */
 export const callVolume: { label: string; value: number }[] = [
-  { label: "8a", value: 8 }, { label: "9a", value: 18 }, { label: "10a", value: 31 },
-  { label: "11a", value: 42 }, { label: "12p", value: 38 }, { label: "1p", value: 29 },
-  { label: "2p", value: 47 }, { label: "3p", value: 51 }, { label: "4p", value: 44 },
-  { label: "5p", value: 33 }, { label: "6p", value: 19 }, { label: "7p", value: 11 },
+  { label: "08:00", value: 8 }, { label: "09:00", value: 18 }, { label: "10:00", value: 31 },
+  { label: "11:00", value: 42 }, { label: "12:00", value: 38 }, { label: "13:00", value: 29 },
+  { label: "14:00", value: 47 }, { label: "15:00", value: 51 }, { label: "16:00", value: 44 },
+  { label: "17:00", value: 33 }, { label: "18:00", value: 19 }, { label: "19:00", value: 11 },
 ];
 
 export const volumeMeta = {
